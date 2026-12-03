@@ -6,6 +6,7 @@ use VictorYoalli\LaravelCodeGenerator\Structure\Model;
 
 class ModelLoader
 {
+    private $app;
     private $model = null;
 
     public function __construct()

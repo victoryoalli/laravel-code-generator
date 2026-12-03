@@ -27,6 +27,14 @@ class Model
 
         $connection = $this->_model->getConnection();
         $table_name = $connection->getTablePrefix() . $this->_model->getTable();
+
+        // Laravel 11 removed Doctrine DBAL, use the native schema builder instead.
+        if (!method_exists($connection, 'getDoctrineSchemaManager')) {
+            $this->_schema = $connection->getSchemaBuilder();
+            $this->table = new Table($table_name, $this->_schema->getColumns($this->_model->getTable()));
+            return;
+        }
+
         $this->_schema = $this->_model->getConnection()->getDoctrineSchemaManager($table_name);
         $this->table = $this->getTable($table_name);
     }
