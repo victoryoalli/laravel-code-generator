@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
 use VictorYoalli\LaravelCodeGenerator\Console\GenerateCommand;
 use Illuminate\Support\Str;
+use Illuminate\Support\Stringable;
 
 class LaravelCodeGeneratorServiceProvider extends ServiceProvider
 {
@@ -44,5 +45,39 @@ class LaravelCodeGeneratorServiceProvider extends ServiceProvider
         $this->app->singleton('code-helper', function () {
             return new Helper;
         });
+
+        $this->registerStringMacros();
+    }
+
+    /**
+     * The bundled templates use the human() and matches() string macros from
+     * victoryoalli/laravel-string-macros 1.x, which can't be installed on
+     * Laravel 11+ (2.x removed them), so define them here when missing.
+     */
+    protected function registerStringMacros()
+    {
+        if (!Str::hasMacro('human')) {
+            Str::macro('human', function ($subject) {
+                return preg_replace('/_|-/', ' ', Str::snake($subject));
+            });
+        }
+
+        if (!Str::hasMacro('matches')) {
+            Str::macro('matches', function ($regex, $subject) {
+                return preg_match($regex, $subject) > 0;
+            });
+        }
+
+        if (!Stringable::hasMacro('human')) {
+            Stringable::macro('human', function () {
+                return new static(preg_replace('/_|-/', ' ', Str::snake($this->value)));
+            });
+        }
+
+        if (!Stringable::hasMacro('matches')) {
+            Stringable::macro('matches', function ($regex) {
+                return preg_match($regex, $this->value) > 0;
+            });
+        }
     }
 }

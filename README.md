@@ -19,7 +19,7 @@ The difference between other code generators is that this one will generate the 
 
 ## Installation
 
-Use composer to install Laravel Code Generator.
+Use composer to install Laravel Code Generator. It supports Laravel 10, 11 and 12.
 
 ```bash
 composer require --dev victoryoalli/laravel-code-generator
